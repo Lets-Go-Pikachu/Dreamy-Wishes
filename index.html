@@ -37,29 +37,44 @@
       <span class="brand-sparkle" aria-hidden="true">✦</span>
       <span class="brand-text">THE SECRET GIFT</span>
     </div>
-    <button
-      id="sound-toggle"
-      class="icon-btn"
-      type="button"
-      aria-label="Toggle ambient music chime"
-      aria-pressed="false"
-      title="Ambient Music"
-    >
-      <span class="sound-icon sound-off" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
-          <line x1="23" y1="9" x2="17" y2="15"></line>
-          <line x1="17" y1="9" x2="23" y2="15"></line>
+    <div class="hud-actions">
+      <button
+        id="customize-toggle"
+        class="customize-btn"
+        type="button"
+        aria-label="Customize the six mystery cards"
+        title="Customize Cards"
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
         </svg>
-      </span>
-      <span class="sound-icon sound-on" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-        </svg>
-      </span>
-    </button>
+        <span>Customize</span>
+      </button>
+      <button
+        id="sound-toggle"
+        class="icon-btn"
+        type="button"
+        aria-label="Toggle ambient music chime"
+        aria-pressed="false"
+        title="Ambient Music"
+      >
+        <span class="sound-icon sound-off" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </span>
+        <span class="sound-icon sound-on" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </span>
+      </button>
+    </div>
   </header>
 
   <!-- Optional Audio Element (uses assets/music/birthday.mp3 if provided; otherwise Web Audio chime fallback) -->
@@ -421,6 +436,33 @@
       <button id="preview-return-btn" class="subtle-pill-btn preview-return-btn" type="button">
         Return to Orbit
       </button>
+    </div>
+  </dialog>
+
+  <!-- Lightweight Card Customization Dialog (localStorage, no backend) -->
+  <dialog id="customize-dialog" class="customize-dialog" aria-labelledby="customize-title">
+    <div class="customize-shell">
+      <div class="customize-header">
+        <div>
+          <p class="eyebrow customize-eyebrow">Personalize</p>
+          <h3 id="customize-title" class="customize-heading">Customize Six Cards</h3>
+        </div>
+        <button id="customize-close" class="preview-close-btn customize-close-btn" type="button" aria-label="Close customize panel">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <p class="customize-note">Drag cards to reorder (or use arrows on mobile). Changes save locally in your browser.</p>
+      <div id="customize-list" class="customize-list"></div>
+      <div id="customize-status" class="customize-status" aria-live="polite"></div>
+      <div class="customize-actions">
+        <button id="customize-reset" class="subtle-pill-btn" type="button">Reset Defaults</button>
+        <div class="customize-actions-right">
+          <button id="customize-preview" class="subtle-pill-btn" type="button">Preview</button>
+          <button id="customize-save" class="glow-btn glow-btn-sm" type="button">
+            <span class="btn-label">Save Changes</span>
+          </button>
+        </div>
+      </div>
     </div>
   </dialog>
 
