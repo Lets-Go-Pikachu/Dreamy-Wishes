@@ -4,26 +4,26 @@
 ============================================================================ */
 
 :root {
-  /* Core Palette */
-  --bg-deep: #0b0516;
-  --bg-midnight: #160a2a;
-  --bg-plum: #24113d;
-  --lavender: #c8b6ff;
-  --lavender-soft: #e2d9ff;
-  --lavender-deep: #8b6cd9;
-  --blush: #ff9ebb;
-  --blush-soft: #ffd1e0;
-  --rose-deep: #a83c63;
-  --gold: #f4d58d;
-  --gold-bright: #fff3d1;
-  --gold-deep: #c99742;
-  --white-glow: rgba(255, 250, 255, 0.94);
-  --muted-text: rgba(232, 222, 250, 0.72);
+  /* Core Palette — Royal Dark Luxury (Burgundy, Champagne Gold & Warm Lighting) */
+  --bg-deep: #0b040a;
+  --bg-midnight: #190814;
+  --bg-plum: #2e0f21;
+  --lavender: #e0c3e8;
+  --lavender-soft: #f5e6f2;
+  --lavender-deep: #8c2f4f;
+  --blush: #e899a8;
+  --blush-soft: #f9d4dc;
+  --rose-deep: #7a1b36;
+  --gold: #e8c46f;
+  --gold-bright: #fff0c4;
+  --gold-deep: #b58230;
+  --white-glow: rgba(255, 249, 242, 0.96);
+  --muted-text: rgba(242, 224, 214, 0.78);
 
   /* Glassmorphism */
-  --glass-bg: rgba(28, 15, 48, 0.56);
-  --glass-border: rgba(244, 213, 141, 0.28);
-  --glass-highlight: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(34, 11, 24, 0.68);
+  --glass-border: rgba(232, 196, 111, 0.36);
+  --glass-highlight: rgba(255, 232, 196, 0.08);
 
   /* Typography */
   --font-display: "Cinzel", Georgia, "Times New Roman", serif;
@@ -32,15 +32,15 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Responsive Orbit Sizing (updated dynamically by JS as well) */
-  --orbit-radius: 132px;
-  --card-w: 84px;
-  --card-h: 118px;
-  --env-w: min(292px, 82vw);
+  --orbit-radius: 136px;
+  --card-w: 94px;
+  --card-h: 130px;
+  --env-w: min(296px, 82vw);
   --env-h: calc(var(--env-w) * 0.68);
 
   /* Motion */
   --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.28, 1.32, 0.56, 1);
 }
 
 /* Tablet & Desktop Scale Up */
@@ -112,20 +112,20 @@ button:focus-visible {
   z-index: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 0%, #2a1447 0%, transparent 55%),
-    radial-gradient(ellipse at 85% 90%, #3b173c 0%, transparent 50%),
-    radial-gradient(ellipse at 10% 80%, #1d1542 0%, transparent 52%),
-    linear-gradient(175deg, #0b0516 0%, #150929 45%, #0e061d 100%);
+    radial-gradient(ellipse at 50% 4%, #3d1226 0%, transparent 56%),
+    radial-gradient(ellipse at 86% 92%, #4a1529 0%, transparent 52%),
+    radial-gradient(ellipse at 12% 82%, #2b0f1f 0%, transparent 54%),
+    linear-gradient(170deg, #0b040a 0%, #1a0815 48%, #0e040c 100%);
   pointer-events: none;
 }
 
 .aurora {
   position: absolute;
   border-radius: 50%;
-  filter: blur(75px);
-  opacity: 0.42;
+  filter: blur(80px);
+  opacity: 0.4;
   will-change: transform, opacity;
-  animation: auroraDrift 18s ease-in-out infinite alternate;
+  animation: auroraDrift 22s ease-in-out infinite alternate;
 }
 
 .aurora-1 {
@@ -135,7 +135,7 @@ button:focus-visible {
   max-height: 620px;
   top: -18%;
   left: -12%;
-  background: radial-gradient(circle, rgba(167, 139, 250, 0.55), transparent 70%);
+  background: radial-gradient(circle, rgba(138, 28, 64, 0.52), transparent 70%);
 }
 
 .aurora-2 {
@@ -145,9 +145,9 @@ button:focus-visible {
   max-height: 560px;
   bottom: -15%;
   right: -12%;
-  background: radial-gradient(circle, rgba(255, 158, 187, 0.45), transparent 70%);
-  animation-delay: -6s;
-  animation-duration: 22s;
+  background: radial-gradient(circle, rgba(196, 128, 52, 0.32), transparent 70%);
+  animation-delay: -7s;
+  animation-duration: 26s;
 }
 
 .aurora-3 {
@@ -1222,36 +1222,52 @@ button:focus-visible {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 13px;
+  border-radius: 14px;
   transform-style: preserve-3d;
-  transition: transform 0.32s var(--ease-spring), box-shadow 0.32s var(--ease-luxury);
+  will-change: transform;
+  animation: cardFloat3D var(--card-dur, 9s) ease-in-out var(--card-delay, 0s) infinite alternate;
+  transition: box-shadow 0.4s var(--ease-luxury), filter 0.35s ease;
   box-shadow:
-    0 12px 26px rgba(0, 0, 0, 0.56),
-    0 0 18px rgba(200, 182, 255, 0.18);
+    0 16px 34px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(232, 196, 111, 0.16);
 }
 
 .mystery-card-btn:hover,
 .mystery-card-btn:active {
-  transform: scale(1.1) translateY(-4px);
+  animation-play-state: paused;
+  transform: scale(1.09) translateY(-4px) rotateY(8deg);
   box-shadow:
-    0 18px 36px rgba(0, 0, 0, 0.68),
-    0 0 30px rgba(244, 213, 141, 0.48);
+    0 22px 44px rgba(0, 0, 0, 0.8),
+    0 0 34px rgba(232, 196, 111, 0.48);
 }
 
-/* Unique Mystery Card Back Designs (6 different mysterious gifts) */
+@keyframes cardFloat3D {
+  0% {
+    transform: translate3d(0, -5px, 0) rotateX(6deg) rotateY(var(--tilt-a, -9deg));
+  }
+  50% {
+    transform: translate3d(0, 4px, 6px) rotateX(-3deg) rotateY(0deg);
+  }
+  100% {
+    transform: translate3d(0, -3px, 0) rotateX(-6deg) rotateY(var(--tilt-b, 9deg));
+  }
+}
+
+/* Unique Mystery Card Back Designs (6 royal velvet luxury gifts) */
 .mystery-face {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 13px;
+  border-radius: 14px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 8px;
-  border: 1.5px solid rgba(244, 213, 141, 0.52);
-  box-shadow: inset 0 0 22px rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(232, 196, 111, 0.62);
+  box-shadow: inset 0 0 26px rgba(255, 224, 178, 0.08);
+  background: var(--custom-card-bg, linear-gradient(160deg, #3b1024 0%, #14050d 100%));
 }
 
 .mystery-face::before {
@@ -1259,7 +1275,7 @@ button:focus-visible {
   position: absolute;
   inset: 5px;
   border-radius: 9px;
-  border: 1px solid rgba(255, 244, 214, 0.3);
+  border: 1px solid rgba(255, 236, 196, 0.34);
   pointer-events: none;
 }
 
@@ -1267,37 +1283,37 @@ button:focus-visible {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, transparent 45%, rgba(244, 213, 141, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(255, 236, 200, 0.14) 0%, transparent 45%, rgba(232, 196, 111, 0.12) 100%);
   pointer-events: none;
 }
 
-/* 6 Unique Decorative Gradients & Patterns */
+/* 6 Unique Decorative Gradients & Patterns (Royal Burgundy, Wine, Obsidian & Gold) */
 .card-theme-1 {
   background:
-    radial-gradient(circle at 28% 22%, rgba(244, 213, 141, 0.25), transparent 55%),
-    repeating-linear-gradient(45deg, rgba(200, 182, 255, 0.06) 0 4px, transparent 4px 10px),
-    linear-gradient(160deg, #2d1854 0%, #160a2c 100%);
+    radial-gradient(circle at 28% 22%, rgba(232, 196, 111, 0.24), transparent 55%),
+    repeating-linear-gradient(45deg, rgba(232, 196, 111, 0.06) 0 4px, transparent 4px 10px),
+    linear-gradient(160deg, #421226 0%, #14060d 100%);
 }
 
 .card-theme-2 {
   background:
-    radial-gradient(circle at 75% 28%, rgba(255, 158, 187, 0.28), transparent 55%),
-    radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-    linear-gradient(155deg, #43184b 0%, #1c0b2b 100%);
+    radial-gradient(circle at 75% 28%, rgba(214, 110, 134, 0.28), transparent 55%),
+    radial-gradient(rgba(255, 232, 196, 0.14) 1px, transparent 1px),
+    linear-gradient(155deg, #52142b 0%, #19070f 100%);
   background-size: auto, 12px 12px, auto;
 }
 
 .card-theme-3 {
   background:
-    radial-gradient(circle at 50% 78%, rgba(244, 213, 141, 0.28), transparent 58%),
-    repeating-linear-gradient(-45deg, rgba(255, 158, 187, 0.07) 0 3px, transparent 3px 11px),
-    linear-gradient(165deg, #1d1e52 0%, #120926 100%);
+    radial-gradient(circle at 50% 78%, rgba(232, 196, 111, 0.26), transparent 58%),
+    repeating-linear-gradient(-45deg, rgba(214, 110, 134, 0.07) 0 3px, transparent 3px 11px),
+    linear-gradient(165deg, #2b142c 0%, #0f050c 100%);
 }
 
 .card-theme-4 {
   background:
-    radial-gradient(circle at 50% 20%, rgba(200, 182, 255, 0.34), transparent 60%),
-    conic-gradient(from 0deg at 50% 50%, rgba(244, 213, 141, 0.06) 0 15deg, transparent 15deg 30deg),
+    radial-gradient(circle at 50% 20%, rgba(196, 120, 72, 0.28), transparent 60%),
+    conic-gradient(from 0deg at 50% 50%, rgba(232, 196, 111, 0.07) 0 15deg, transparent 15deg 30deg),
     linear-gradient(160deg, #32165c 0%, #130824 100%);
 }
 
@@ -2126,5 +2142,282 @@ button:focus-visible {
   .mystery-card-btn,
   .env-flap {
     transition-duration: 0.15s !important;
+  }
+}
+
+/* ============================================================================
+   ROYAL BURGUNDY & GOLD POLISH + SMOOTHNESS + CUSTOMIZE MODAL
+============================================================================ */
+.hud-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.customize-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  background: rgba(34, 11, 24, 0.58);
+  border: 1px solid rgba(232, 196, 111, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0.84;
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-luxury), border-color 0.25s ease;
+}
+
+.customize-btn:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  border-color: var(--gold);
+}
+
+/* Richer royal velvet envelope & smoother flap */
+.env-back {
+  background: linear-gradient(160deg, #320e21 0%, #14050d 100%);
+  border-color: rgba(232, 196, 111, 0.48);
+}
+.env-fold-left {
+  background: linear-gradient(135deg, #421226 0%, #240916 74%);
+}
+.env-fold-right {
+  background: linear-gradient(225deg, #3d1023 0%, #200813 74%);
+}
+.env-fold-bottom {
+  background: linear-gradient(to top, #310d1e 0%, #521830 100%);
+}
+.env-flap-front {
+  background: linear-gradient(180deg, #5a1933 0%, #3a0f22 72%, #240916 100%);
+}
+.env-flap {
+  transition: transform 1.15s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.stage {
+  transition: opacity 0.9s cubic-bezier(0.19, 1, 0.22, 1), transform 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.flip-card {
+  transition: transform 1.05s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+/* Royal card themes 4-6 override */
+.card-theme-5 {
+  background:
+    radial-gradient(circle at 30% 70%, rgba(214, 110, 134, 0.3), transparent 55%),
+    linear-gradient(90deg, rgba(232, 196, 111, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(232, 196, 111, 0.06) 1px, transparent 1px),
+    linear-gradient(160deg, #4a152a 0%, #17060e 100%);
+  background-size: auto, 14px 14px, 14px 14px, auto;
+}
+.card-theme-6 {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(232, 196, 111, 0.3), transparent 52%),
+    radial-gradient(circle at 50% 50%, transparent 24px, rgba(232, 196, 111, 0.14) 25px, transparent 26px),
+    linear-gradient(160deg, #351123 0%, #12050c 100%);
+}
+
+/* Customize Dialog */
+.customize-dialog {
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  width: min(94vw, 520px);
+  max-height: 90dvh;
+  color: var(--white-glow);
+}
+.customize-dialog::backdrop {
+  background: rgba(8, 2, 7, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.customize-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 90dvh;
+  padding: 20px 18px;
+  border-radius: 20px;
+  background: linear-gradient(165deg, rgba(38, 12, 26, 0.96), rgba(16, 5, 12, 0.98));
+  border: 1px solid rgba(232, 196, 111, 0.44);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+}
+.customize-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.customize-eyebrow {
+  margin-bottom: 4px;
+}
+.customize-heading {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+}
+.customize-close-btn {
+  position: static;
+  flex-shrink: 0;
+}
+.customize-note {
+  font-size: 0.8rem;
+  color: var(--muted-text);
+  line-height: 1.4;
+}
+.customize-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding-right: 4px;
+  max-height: 54dvh;
+}
+.custom-card-row {
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(232, 196, 111, 0.22);
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+.custom-card-row.is-dragging {
+  opacity: 0.45;
+}
+.custom-card-row.is-drag-over {
+  border-color: var(--gold);
+  background: rgba(232, 196, 111, 0.09);
+}
+.custom-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+.drag-handle {
+  cursor: grab;
+  color: var(--gold);
+  font-size: 1rem;
+  user-select: none;
+}
+.custom-row-label {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-bright);
+}
+.custom-move-btns {
+  display: inline-flex;
+  gap: 4px;
+}
+.mini-move-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  color: var(--gold-bright);
+  background: rgba(232, 196, 111, 0.14);
+  border: 1px solid rgba(232, 196, 111, 0.28);
+}
+.mini-move-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.custom-row-grid {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+.custom-thumb-upload {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 196, 111, 0.4);
+  cursor: pointer;
+  min-height: 78px;
+}
+.custom-thumb-upload img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.custom-thumb-upload span {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 3px 0;
+  text-align: center;
+  font-size: 0.62rem;
+  font-weight: 600;
+  background: rgba(14, 4, 10, 0.8);
+  color: var(--gold-bright);
+}
+.custom-file-input {
+  display: none;
+}
+.custom-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.custom-title-color {
+  display: grid;
+  grid-template-columns: 1fr 38px;
+  gap: 6px;
+}
+.custom-input {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(232, 196, 111, 0.28);
+  background: rgba(15, 5, 11, 0.72);
+  color: var(--white-glow);
+  font-family: inherit;
+  font-size: 0.8rem;
+  resize: none;
+}
+.custom-color-input {
+  width: 38px;
+  height: 100%;
+  min-height: 33px;
+  padding: 2px;
+  border-radius: 9px;
+  border: 1px solid rgba(232, 196, 111, 0.36);
+  background: rgba(15, 5, 11, 0.72);
+  cursor: pointer;
+}
+.customize-status {
+  min-height: 1.2em;
+  font-size: 0.78rem;
+  color: var(--gold-bright);
+  text-align: center;
+}
+.customize-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.customize-actions-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mystery-card-btn {
+    animation: none !important;
   }
 }
