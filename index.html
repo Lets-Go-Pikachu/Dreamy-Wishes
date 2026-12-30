@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e071c" />
+  <meta name="description" content="The Secret Gift — A dreamy, magical interactive birthday surprise." />
+  <title>The Secret Gift</title>
+
+  <!-- Google Fonts: Cinematic Serif + Elegant Script + Clean Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers (shared across all 4 stages) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- Interactive Starfield / Particles Canvas -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <!-- Celebration Fireworks & Confetti Canvas (Stage 3 finale & Stage 4) -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Floating Top Controls -->
+  <header class="hud-header" role="banner">
+    <div class="brand-mark" aria-label="The Secret Gift">
+      <span class="brand-sparkle" aria-hidden="true">✦</span>
+      <span class="brand-text">THE SECRET GIFT</span>
+    </div>
+    <button
+      id="sound-toggle"
+      class="icon-btn"
+      type="button"
+      aria-label="Toggle ambient music chime"
+      aria-pressed="false"
+      title="Ambient Music"
+    >
+      <span class="sound-icon sound-off" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </span>
+      <span class="sound-icon sound-on" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </span>
+    </button>
+  </header>
+
+  <!-- Optional Audio Element (uses assets/music/birthday.mp3 if provided; otherwise Web Audio chime fallback) -->
+  <audio id="bg-audio" loop preload="none"></audio>
+
+  <main id="app" class="stages-root">
+    <!-- ================================================================
+         STAGE 01 — A LITTLE SURPRISE
+    ================================================================ -->
+    <section
+      id="stage-1"
+      class="stage stage-welcome is-active"
+      aria-labelledby="stage1-title"
+      data-stage="1"
+    >
+      <div class="stage1-inner">
+        <div class="celestial-crest" aria-hidden="true">
+          <span class="crest-ring"></span>
+          <span class="crest-ring crest-ring-inner"></span>
+          <svg class="crest-star" viewBox="0 0 64 64" width="44" height="44">
+            <defs>
+              <linearGradient id="crestGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff8e7" />
+                <stop offset="50%" stop-color="#f4d58d" />
+                <stop offset="100%" stop-color="#d49e54" />
+              </linearGradient>
+            </defs>
+            <path d="M32 4 L37 25 L58 32 L37 39 L32 60 L27 39 L6 32 L27 25 Z" fill="url(#crestGold)" />
+          </svg>
+        </div>
+
+        <p class="eyebrow fade-rise">A Little Surprise</p>
+
+        <h1 id="stage1-title" class="welcome-title fade-rise delay-1">
+          <span class="welcome-title-text">Something Special Awaits You</span><span class="ellipsis-glow">...</span>
+        </h1>
+
+        <p class="welcome-subtitle fade-rise delay-2">
+          A quiet whisper of light, six hidden secrets, and a wish crafted just for tonight.
+        </p>
+
+        <div class="cta-wrap fade-rise delay-3">
+          <button id="btn-unwrap" class="glow-btn" type="button">
+            <span class="btn-shimmer" aria-hidden="true"></span>
+            <span class="btn-label">Unwrap Your Surprise</span>
+            <span class="btn-sparkle" aria-hidden="true">✦</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="scroll-hint-line" aria-hidden="true">
+        <span></span>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         STAGE 02 — THE MYSTERIOUS ENVELOPE
+    ================================================================ -->
+    <section
+      id="stage-2"
+      class="stage stage-envelope"
+      aria-labelledby="stage2-title"
+      data-stage="2"
+      hidden
+    >
+      <div class="stage2-inner">
+        <p class="eyebrow">Stage Two</p>
+        <h2 id="stage2-title" class="stage-heading">The Mysterious Envelope</h2>
+        <p id="envelope-hint" class="stage-caption">
+          Tap the heart wax seal to break the magic open
+        </p>
+
+        <!-- 3D Envelope Scene -->
+        <div class="envelope-scene">
+          <div class="envelope-aura" aria-hidden="true"></div>
+          <div class="envelope-magic-beam" id="envelope-beam" aria-hidden="true"></div>
+
+          <button
+            id="envelope-trigger"
+            class="envelope-3d"
+            type="button"
+            aria-label="Open the mysterious envelope"
+          >
+            <!-- Envelope Back Interior -->
+            <div class="env-back">
+              <div class="env-inner-glow"></div>
+              <div class="env-inner-lining"></div>
+            </div>
+
+            <!-- Rising Mini Card Stack glimpsed inside -->
+            <div class="env-cards-peek" id="env-cards-peek" aria-hidden="true"></div>
+
+            <!-- Envelope Front Pocket (left, right, bottom folds) -->
+            <div class="env-pocket">
+              <div class="env-fold env-fold-left"></div>
+              <div class="env-fold env-fold-right"></div>
+              <div class="env-fold env-fold-bottom"></div>
+              <div class="env-gold-trim"></div>
+            </div>
+
+            <!-- Top 3D Flap -->
+            <div class="env-flap" id="env-flap">
+              <div class="env-flap-face env-flap-front">
+                <div class="env-flap-border"></div>
+              </div>
+              <div class="env-flap-face env-flap-back"></div>
+            </div>
+
+            <!-- Heart-Shaped Wax Seal (breaks into two halves on tap) -->
+            <div class="wax-seal-wrap" id="wax-seal" aria-hidden="true">
+              <div class="wax-pulse"></div>
+              <svg class="wax-half wax-left" viewBox="0 0 100 100">
+                <defs>
+                  <radialGradient id="waxGradL" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#ff9ebb" />
+                    <stop offset="45%" stop-color="#c44569" />
+                    <stop offset="100%" stop-color="#5e1730" />
+                  </radialGradient>
+                </defs>
+                <path
+                  d="M50 86 C20 68 8 50 8 33 C8 19 19 10 31 10 C40 10 47 16 50 23 L48 38 L52 52 L47 68 L50 86 Z"
+                  fill="url(#waxGradL)"
+                  stroke="#f4d58d"
+                  stroke-width="2"
+                />
+                <path
+                  d="M50 76 C28 62 18 47 18 34 C18 24 25 18 33 18 C39 18 44 22 47 27"
+                  fill="none"
+                  stroke="rgba(255,245,230,0.45)"
+                  stroke-width="1.5"
+                />
+              </svg>
+              <svg class="wax-half wax-right" viewBox="0 0 100 100">
+                <defs>
+                  <radialGradient id="waxGradR" cx="65%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#ff9ebb" />
+                    <stop offset="45%" stop-color="#c44569" />
+                    <stop offset="100%" stop-color="#5e1730" />
+                  </radialGradient>
+                </defs>
+                <path
+                  d="M50 86 L47 68 L52 52 L48 38 L50 23 C53 16 60 10 69 10 C81 10 92 19 92 33 C92 50 80 68 50 86 Z"
+                  fill="url(#waxGradR)"
+                  stroke="#f4d58d"
+                  stroke-width="2"
+                />
+                <path
+                  d="M53 27 C56 22 61 18 67 18 C75 18 82 24 82 34 C82 47 72 62 50 76"
+                  fill="none"
+                  stroke="rgba(255,245,230,0.35)"
+                  stroke-width="1.5"
+                />
+              </svg>
+              <span class="wax-crack-glow"></span>
+            </div>
+          </button>
+
+          <!-- Floating burst layer for the 6 emerging cards during Stage 2 -> 3 -->
+          <div id="burst-layer" class="burst-layer" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         STAGE 03 — THE SIX MYSTERY CARDS (CIRCULAR CLOCKWISE ORBIT)
+    ================================================================ -->
+    <section
+      id="stage-3"
+      class="stage stage-orbit"
+      aria-labelledby="stage3-title"
+      data-stage="3"
+      hidden
+    >
+      <div class="stage3-header">
+        <p class="eyebrow">Stage Three</p>
+        <h2 id="stage3-title" class="stage-heading">Six Whispered Secrets</h2>
+        <p class="stage-caption" id="orbit-caption">
+          Touch any drifting mystery card to unveil its hidden memory
+        </p>
+
+        <!-- Progress Indicator -->
+        <div class="progress-pill" role="status" aria-live="polite">
+          <span class="progress-dot" aria-hidden="true"></span>
+          <span id="progress-text">Memories Revealed: 0/6</span>
+        </div>
+      </div>
+
+      <!-- Circular Clockwise Orbit Viewport -->
+      <div class="orbit-viewport" id="orbit-viewport">
+        <!-- Subtle decorative orbital tracks -->
+        <div class="orbit-track orbit-track-outer" aria-hidden="true"></div>
+        <div class="orbit-track orbit-track-inner" aria-hidden="true"></div>
+        <div class="orbit-constellation" aria-hidden="true"></div>
+
+        <!-- Central Open Envelope Anchor -->
+        <div class="orbit-center-envelope" aria-hidden="true">
+          <div class="center-glow-halo"></div>
+          <div class="mini-envelope">
+            <div class="mini-env-back"></div>
+            <div class="mini-env-flap-open"></div>
+            <div class="mini-env-light"></div>
+            <div class="mini-env-front"></div>
+            <span class="mini-env-heart">♥</span>
+          </div>
+        </div>
+
+        <!-- Parent Orbit Ring (rotates continuously clockwise) -->
+        <div class="orbit-ring" id="orbit-ring" aria-label="Rotating circle of six mystery cards">
+          <!-- Cards are dynamically injected from CONFIG.memories in script.js -->
+        </div>
+      </div>
+
+      <!-- Completion Callout (shown when 6/6 revealed) -->
+      <div class="orbit-complete-panel" id="orbit-complete-panel" aria-live="polite" hidden>
+        <p class="complete-message">Every little secret has been revealed.</p>
+        <button id="btn-final-surprise" class="glow-btn glow-btn-gold" type="button">
+          <span class="btn-shimmer" aria-hidden="true"></span>
+          <span class="btn-label">Discover Your Final Surprise</span>
+          <span class="btn-sparkle" aria-hidden="true">✦</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         STAGE 04 — THE FINAL CELEBRATION
+    ================================================================ -->
+    <section
+      id="stage-4"
+      class="stage stage-celebration"
+      aria-labelledby="stage4-title"
+      data-stage="4"
+      hidden
+    >
+      <!-- Floating Balloons Layer -->
+      <div class="balloons-layer" id="balloons-layer" aria-hidden="true"></div>
+
+      <div class="celebration-scroll">
+        <div class="celebration-header">
+          <p class="eyebrow">The Final Surprise</p>
+          <h2 id="stage4-title" class="birthday-title">
+            <span class="bday-word">HAPPY</span>
+            <span class="bday-word bday-accent">BIRTHDAY</span>
+          </h2>
+          <p class="recipient-name" id="recipient-name">My Dearest</p>
+        </div>
+
+        <!-- Interactive 3D Birthday Cake -->
+        <div class="cake-stage">
+          <div class="cake-halo" aria-hidden="true"></div>
+          <p class="cake-hint" id="cake-hint">
+            Tap each candle flame — or make a wish below ✨
+          </p>
+
+          <div class="cake-3d" id="cake-3d" role="group" aria-label="Interactive birthday cake with candles">
+            <!-- Candles (5 interactive candles) -->
+            <div class="candles-row" id="candles-row"></div>
+
+            <!-- Top Tier -->
+            <div class="cake-tier tier-top">
+              <div class="tier-top-surface"></div>
+              <div class="icing-drips drips-top"></div>
+              <div class="pearls-row pearls-top"></div>
+            </div>
+
+            <!-- Bottom Tier -->
+            <div class="cake-tier tier-bottom">
+              <div class="tier-top-surface"></div>
+              <div class="icing-drips drips-bottom"></div>
+              <div class="cake-garland" aria-hidden="true">✦ &nbsp; ✦ &nbsp; ✦ &nbsp; ✦ &nbsp; ✦</div>
+              <div class="pearls-row pearls-bottom"></div>
+            </div>
+
+            <!-- Pedestal Plate -->
+            <div class="cake-plate">
+              <div class="plate-rim"></div>
+              <div class="plate-stem"></div>
+              <div class="plate-base"></div>
+            </div>
+          </div>
+
+          <div class="cake-actions">
+            <button id="btn-wish-candles" class="glow-btn glow-btn-sm" type="button">
+              <span class="btn-shimmer" aria-hidden="true"></span>
+              <span class="btn-label" id="candle-btn-label">Make a Wish &amp; Blow Out Candles</span>
+            </button>
+          </div>
+          <p class="wish-status" id="wish-status" aria-live="polite"></p>
+        </div>
+
+        <!-- Personalized Birthday Message Card -->
+        <article class="message-card glass-panel" aria-label="Birthday message">
+          <div class="message-ornament" aria-hidden="true">✧ ❦ ✧</div>
+          <h3 class="message-heading" id="message-heading">To Someone Unforgettable</h3>
+          <div class="message-body" id="message-body"></div>
+          <p class="message-signature" id="message-signature"></p>
+        </article>
+
+        <!-- Finale Controls -->
+        <div class="finale-actions">
+          <button id="btn-fireworks" class="subtle-pill-btn" type="button">
+            ✨ Launch More Fireworks
+          </button>
+          <button id="btn-replay-memories" class="subtle-pill-btn" type="button">
+            ↺ Revisit the Six Secrets
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================
+       MODAL / OVERLAY FOR INDIVIDUAL 3D CARD FLIP & EXPANDED PREVIEW
+  ================================================================ -->
+  <dialog
+    id="card-preview-dialog"
+    class="card-preview-dialog"
+    aria-labelledby="preview-title"
+    aria-describedby="preview-caption"
+  >
+    <div class="preview-backdrop-glow" aria-hidden="true"></div>
+    <div class="preview-shell">
+      <button
+        id="preview-close"
+        class="preview-close-btn"
+        type="button"
+        aria-label="Close memory preview"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+
+      <!-- 3D Flip Card inside Dialog -->
+      <div class="flip-stage">
+        <div class="flip-card" id="preview-flip-card">
+          <!-- Front face = Mystery back design (visible before flipping) -->
+          <div class="flip-face flip-face-front" id="preview-card-front"></div>
+
+          <!-- Back face = Revealed Photograph + Glowing Frame -->
+          <div class="flip-face flip-face-back">
+            <div class="revealed-photo-frame">
+              <div class="photo-aspect">
+                <img
+                  id="preview-photo"
+                  src=""
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="photo-meta">
+                <span class="photo-date" id="preview-date"></span>
+                <h3 class="photo-title" id="preview-title"></h3>
+                <p class="photo-caption" id="preview-caption"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="preview-return-btn" class="subtle-pill-btn preview-return-btn" type="button">
+        Return to Orbit
+      </button>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
