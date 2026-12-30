@@ -148,7 +148,7 @@ const state = {
   orbitAngle: 0, // degrees, increases clockwise
   orbitRafId: null,
   lastFrameTime: 0,
-  orbitSpeed: prefersReducedMotion ? 2.5 : 11, // deg/sec clockwise
+  orbitSpeed: prefersReducedMotion ? 1.2 : 3.8, // calm, royal clockwise deg/sec
   completionShown: false,
   candlesLit: 5,
   balloonsBuilt: false,
@@ -213,18 +213,72 @@ const dom = {
   messageSignature: document.getElementById('message-signature'),
   btnFireworks: document.getElementById('btn-fireworks'),
   btnReplayMemories: document.getElementById('btn-replay-memories'),
+
+  customizeToggle: document.getElementById('customize-toggle'),
+  customizeDialog: document.getElementById('customize-dialog'),
+  customizeClose: document.getElementById('customize-close'),
+  customizeList: document.getElementById('customize-list'),
+  customizeStatus: document.getElementById('customize-status'),
+  customizeReset: document.getElementById('customize-reset'),
+  customizePreview: document.getElementById('customize-preview'),
+  customizeSave: document.getElementById('customize-save'),
 };
+
+const STORAGE_KEY = 'SECRET_GIFT_CUSTOM_CARDS_V1';
+const DEFAULT_MEMORIES = CONFIG.memories.map((m) => ({ ...m }));
+let draftMemories = [];
+let draggedIndex = null;
+
+function loadSavedCustomization() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!Array.isArray(saved) || saved.length !== CONFIG.memories.length) return;
+    CONFIG.memories = saved.map((item, i) => {
+      const base = DEFAULT_MEMORIES.find((d) => d.id === item.id) || DEFAULT_MEMORIES[i];
+      return {
+        ...base,
+        title: typeof item.title === 'string' && item.title.trim() ? item.title.trim() : base.title,
+        caption: typeof item.caption === 'string' ? item.caption : base.caption,
+        customColor: typeof item.customColor === 'string' ? item.customColor : '',
+        customPhoto: typeof item.customPhoto === 'string' ? item.customPhoto : '',
+      };
+    });
+  } catch {
+    // Ignore corrupted storage
+  }
+}
+
+function persistCustomization() {
+  try {
+    const data = CONFIG.memories.map((m) => ({
+      id: m.id,
+      title: m.title,
+      caption: m.caption,
+      customColor: m.customColor || '',
+      customPhoto: m.customPhoto || '',
+    }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /* ============================================================================
    UTILITY HELPERS
 ============================================================================ */
 function resolvePhotoSrc(memory) {
-  return CONFIG.photos[memory.photoKey] || '';
+  return memory.customPhoto || CONFIG.photos[memory.photoKey] || '';
 }
 
 function buildMysteryCardHTML(memory, index) {
+  const customStyle = memory.customColor
+    ? `style="background: radial-gradient(circle at 30% 22%, rgba(232,196,111,0.28), transparent 58%), linear-gradient(160deg, ${memory.customColor} 0%, #11050c 100%);"`
+    : '';
   return `
-    <div class="mystery-face ${memory.theme}">
+    <div class="mystery-face ${memory.theme}" ${customStyle}>
       ${CARD_ORNAMENTS[index % CARD_ORNAMENTS.length]}
       <span class="mystery-symbol" aria-hidden="true">${memory.symbol}</span>
       <span class="mystery-num">0${memory.id}</span>
@@ -246,29 +300,29 @@ function updateResponsiveOrbitMetrics() {
   const root = document.documentElement;
 
   // Reserve room for top header, progress pill, and 6/6 completion button
-  const verticalBudget = Math.max(290, vh - 290);
-  let cardW = 80;
-  let cardH = 110;
-  let radius = 120;
+  const verticalBudget = Math.max(300, vh - 275);
+  let cardW = 88;
+  let cardH = 122;
+  let radius = 124;
 
   if (vw >= 900) {
-    cardW = 108;
-    cardH = 148;
-    radius = Math.min(205, (verticalBudget - cardH) / 2);
+    cardW = 122;
+    cardH = 168;
+    radius = Math.min(212, (verticalBudget - cardH) / 2);
   } else if (vw >= 540) {
-    cardW = 90;
-    cardH = 124;
-    radius = Math.min(162, (vw - 120) / 2, (verticalBudget - cardH) / 2);
+    cardW = 102;
+    cardH = 140;
+    radius = Math.min(168, (vw - 120) / 2, (verticalBudget - cardH) / 2);
   } else {
-    // Mobile: carefully fit all 6 cards without touching header pill or overflowing
-    const maxByWidth = (vw - 36 - 78) / 2;
-    const maxByHeight = (verticalBudget - 104) / 2;
-    radius = Math.max(96, Math.min(134, maxByWidth, maxByHeight));
-    cardW = Math.round(Math.max(66, Math.min(82, radius * 0.64)));
+    // Mobile: slightly larger, prominent cards without touching header pill or overflowing
+    const maxByWidth = (vw - 26 - 86) / 2;
+    const maxByHeight = (verticalBudget - 110) / 2;
+    radius = Math.max(98, Math.min(136, maxByWidth, maxByHeight));
+    cardW = Math.round(Math.max(74, Math.min(90, radius * 0.68)));
     cardH = Math.round(cardW * 1.36);
   }
 
-  root.style.setProperty('--orbit-radius', `${Math.round(Math.max(96, radius))}px`);
+  root.style.setProperty('--orbit-radius', `${Math.round(Math.max(98, radius))}px`);
   root.style.setProperty('--card-w', `${cardW}px`);
   root.style.setProperty('--card-h', `${cardH}px`);
 }
@@ -730,8 +784,18 @@ function buildOrbitCards() {
     btn.type = 'button';
     btn.className = 'mystery-card-btn';
     btn.dataset.memoryId = String(memory.id);
-    btn.setAttribute('aria-label', `Reveal mystery memory ${memory.id}`);
-    btn.innerHTML = buildMysteryCardHTML(memory, index);
+    // Individual slow 3D float/tilt timing & alternating directions
+    const dir = index % 2 === 0 ? 1 : -1;
+    btn.style.setProperty('--card-dur', `${(7.5 + (index % 3) * 1.9).toFixed(1)}s`);
+    btn.style.setProperty('--card-delay', `${(-index * 1.3).toFixed(1)}s`);
+    btn.style.setProperty('--tilt-a', `${dir * (7 + (index % 3) * 2)}deg`);
+    btn.style.setProperty('--tilt-b', `${-dir * (7 + ((index + 1) % 3) * 2)}deg`);
+    if (state.revealedIds.has(memory.id)) {
+      markCardRevealedUI(memory, slot, btn);
+    } else {
+      btn.setAttribute('aria-label', `Reveal mystery memory ${memory.id}`);
+      btn.innerHTML = buildMysteryCardHTML(memory, index);
+    }
 
     btn.addEventListener('click', () => openMemoryCard(memory, index, slot, btn));
 
@@ -1062,14 +1126,186 @@ function bindEvents() {
   });
 }
 
+/* ============================================================================
+   DISCREET CARD CUSTOMIZATION (localStorage, Drag-and-Drop, Image Upload)
+============================================================================ */
+function compressImageToDataUrl(file, maxSize = 640, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderCustomizeList() {
+  dom.customizeList.innerHTML = '';
+  draftMemories.forEach((m, idx) => {
+    const row = document.createElement('div');
+    row.className = 'custom-card-row';
+    row.draggable = true;
+    row.dataset.index = String(idx);
+
+    row.addEventListener('dragstart', () => {
+      draggedIndex = idx;
+      row.classList.add('is-dragging');
+    });
+    row.addEventListener('dragend', () => {
+      row.classList.remove('is-dragging');
+      draggedIndex = null;
+    });
+    row.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      row.classList.add('is-drag-over');
+    });
+    row.addEventListener('dragleave', () => row.classList.remove('is-drag-over'));
+    row.addEventListener('drop', (e) => {
+      e.preventDefault();
+      row.classList.remove('is-drag-over');
+      if (draggedIndex === null || draggedIndex === idx) return;
+      const [moved] = draftMemories.splice(draggedIndex, 1);
+      draftMemories.splice(idx, 0, moved);
+      renderCustomizeList();
+    });
+
+    const colorVal = m.customColor || '#421226';
+    const photoSrc = resolvePhotoSrc(m);
+
+    row.innerHTML = `
+      <div class="custom-row-top">
+        <span class="drag-handle" title="Drag to reorder" aria-hidden="true">⋮⋮</span>
+        <span class="custom-row-label">Card ${idx + 1} (${m.date})</span>
+        <div class="custom-move-btns">
+          <button type="button" class="mini-move-btn" data-dir="-1" aria-label="Move card up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="mini-move-btn" data-dir="1" aria-label="Move card down" ${idx === draftMemories.length - 1 ? 'disabled' : ''}>↓</button>
+        </div>
+      </div>
+      <div class="custom-row-grid">
+        <label class="custom-thumb-upload" title="Upload image">
+          <img src="${photoSrc}" alt="Card ${idx + 1} preview" />
+          <span>Photo</span>
+          <input type="file" accept="image/*" class="custom-file-input" />
+        </label>
+        <div class="custom-fields">
+          <div class="custom-title-color">
+            <input type="text" class="custom-input custom-title-input" maxlength="40" value="${m.title.replace(/"/g, '&quot;')}" placeholder="Card title" aria-label="Card title" />
+            <input type="color" class="custom-color-input" value="${colorVal}" title="Card colour" aria-label="Card colour" />
+          </div>
+          <textarea class="custom-input custom-msg-input" rows="2" maxlength="180" placeholder="Hidden message" aria-label="Hidden message">${m.caption}</textarea>
+        </div>
+      </div>
+    `;
+
+    row.querySelectorAll('.mini-move-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dir = Number(btn.dataset.dir);
+        const target = idx + dir;
+        if (target < 0 || target >= draftMemories.length) return;
+        const [moved] = draftMemories.splice(idx, 1);
+        draftMemories.splice(target, 0, moved);
+        renderCustomizeList();
+      });
+    });
+
+    row.querySelector('.custom-title-input').addEventListener('input', (e) => {
+      draftMemories[idx].title = e.target.value;
+    });
+    row.querySelector('.custom-msg-input').addEventListener('input', (e) => {
+      draftMemories[idx].caption = e.target.value;
+    });
+    row.querySelector('.custom-color-input').addEventListener('input', (e) => {
+      draftMemories[idx].customColor = e.target.value;
+    });
+    row.querySelector('.custom-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageToDataUrl(file);
+        draftMemories[idx].customPhoto = dataUrl;
+        row.querySelector('.custom-thumb-upload img').src = dataUrl;
+        dom.customizeStatus.textContent = 'Photo ready — click Save Changes to keep it.';
+      } catch {
+        dom.customizeStatus.textContent = 'Could not read that image. Try a smaller photo.';
+      }
+    });
+
+    dom.customizeList.appendChild(row);
+  });
+}
+
+function openCustomizeDialog() {
+  draftMemories = CONFIG.memories.map((m) => ({ ...m }));
+  dom.customizeStatus.textContent = '';
+  renderCustomizeList();
+  if (typeof dom.customizeDialog.showModal === 'function') {
+    dom.customizeDialog.showModal();
+  } else {
+    dom.customizeDialog.setAttribute('open', 'open');
+  }
+}
+
+function closeCustomizeDialog() {
+  if (dom.customizeDialog.open) dom.customizeDialog.close();
+  else dom.customizeDialog.removeAttribute('open');
+}
+
+function applyDraft(shouldPersist) {
+  CONFIG.memories = draftMemories.map((m, i) => ({
+    ...m,
+    title: (m.title || '').trim() || DEFAULT_MEMORIES[i].title,
+  }));
+  buildOrbitCards();
+  if (shouldPersist) {
+    const ok = persistCustomization();
+    dom.customizeStatus.textContent = ok
+      ? 'Saved! Your custom cards will persist after refresh.'
+      : 'Applied for this session (storage quota reached — try smaller photos).';
+  } else {
+    dom.customizeStatus.textContent = 'Preview updated — click Save Changes to keep it.';
+  }
+}
+
+function initCustomizeControls() {
+  dom.customizeToggle.addEventListener('click', openCustomizeDialog);
+  dom.customizeClose.addEventListener('click', closeCustomizeDialog);
+  dom.customizeDialog.addEventListener('click', (e) => {
+    if (e.target === dom.customizeDialog) closeCustomizeDialog();
+  });
+  dom.customizePreview.addEventListener('click', () => applyDraft(false));
+  dom.customizeSave.addEventListener('click', () => applyDraft(true));
+  dom.customizeReset.addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    CONFIG.memories = DEFAULT_MEMORIES.map((m) => ({ ...m }));
+    draftMemories = CONFIG.memories.map((m) => ({ ...m }));
+    renderCustomizeList();
+    buildOrbitCards();
+    dom.customizeStatus.textContent = 'Reset to default cards.';
+  });
+}
+
 function init() {
   document.title = CONFIG.siteTitle;
+  loadSavedCustomization();
   updateResponsiveOrbitMetrics();
   starfield.start();
   fx.resize();
   setupEnvelopePeekCards();
   buildOrbitCards();
   bindEvents();
+  initCustomizeControls();
 }
 
 init();
